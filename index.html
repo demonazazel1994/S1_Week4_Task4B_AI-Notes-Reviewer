@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Note Quality Reviewer | Unit 4 Task 4B</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #5b677a;
+      --accent: #1f6feb;
+      --accent-dark: #1557bd;
+      --soft: #e8f1ff;
+      --border: #d7e0ee;
+      --success: #16803c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #edf4ff 0%, var(--bg) 45%, #ffffff 100%);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(31, 111, 235, 0.08);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.45rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .copy-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 247, 251, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      margin: 0 0 18px;
+    }
+
+    .copy-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(31, 111, 235, 0.22);
+    }
+
+    button:hover { background: var(--accent-dark); }
+
+    .copy-status {
+      color: var(--success);
+      font-weight: 700;
+      min-height: 1.2em;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin: 18px 0;
+      box-shadow: 0 6px 22px rgba(16, 24, 40, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.35rem;
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 1.08rem;
+    }
+
+    .instruction-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .step {
+      background: var(--soft);
+      border: 1px solid #cfe2ff;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #0f3f89;
+    }
+
+    .notice {
+      background: #fff8e6;
+      border: 1px solid #f1d28a;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    #promptBox {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 0.98rem;
+      line-height: 1.58;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .page { padding: 18px 12px 36px; }
+      header, .card { padding: 18px; border-radius: 18px; }
+      button { width: 100%; }
+      .copy-inner { align-items: stretch; }
+      .copy-status { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="copy-bar">
+    <div class="copy-inner">
+      <button id="copyButton" type="button">Copy full prompt</button>
+      <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <main class="page">
+    <header>
+      <h1>Unit 4 Task 4B — AI Note Quality Reviewer</h1>
+      <p class="subtitle">Use this page after listening to the podcast <strong>“What Makes an Ideal Job?”</strong></p>
+    </header>
+
+    <section class="card" aria-labelledby="student-instructions">
+      <h2 id="student-instructions">Student instructions</h2>
+      <div class="instruction-grid">
+        <div class="step"><strong>1. Finish listening first</strong>Take notes in your booklet, on paper, or on your tablet.</div>
+        <div class="step"><strong>2. Take a clear photo</strong>Take a photo or screenshot of your listening notes.</div>
+        <div class="step"><strong>3. Open an AI tool</strong>Use XIPU AI or another AI tool that can read images.</div>
+        <div class="step"><strong>4. Upload and paste</strong>Upload your notes photo, then copy and paste the prompt below.</div>
+        <div class="step"><strong>5. Improve your notes</strong>Read the feedback and add three improvements to your own notes.</div>
+      </div>
+      <div class="notice"><strong>Important:</strong> Do not use this before taking notes. The goal is to improve your listening notes, not to replace the listening task.</div>
+    </section>
+
+    <section class="card" aria-labelledby="prompt-heading">
+      <h2 id="prompt-heading">Prompt to copy</h2>
+      <p class="small-note">Click <strong>Copy full prompt</strong> at the top of the page, then paste it into your AI chat after uploading your note photo.</p>
+      <div id="promptBox">Please review my listening notes in the image.
+
+I am a Year 1 EAP student. I listened to a podcast called “What Makes an Ideal Job?” and took notes by hand. Please compare my notes with the full transcript below.
+
+Your job is NOT to rewrite my notes. Your job is to help me improve the quality of my listening notes.
+
+Please check:
+
+Did I include the main topic?
+
+Did I include the key subtopics/main sections?
+
+Did I include important examples and details?
+
+Did I notice useful signposting language?
+
+Did I use effective shorthand methods, such as abbreviations, symbols, arrows, and short noun/verb phrases?
+
+Are my notes too short, too long, unclear, or missing important information?
+
+When commenting on shorthand methods, please check whether my notes:
+
+use abbreviations where useful, such as “info”, “gov”, “dept”, “ppl”, “b/c”, “e.g.”;
+
+use symbols where useful, such as “&”, “+”, “→”, “↑”, “↓”, “=”, “≠”;
+
+avoid writing full sentences when key words or short phrases are enough;
+
+keep the meaning clear even when using shortened forms.
+
+Give me feedback in this format:
+
+Main topic:
+
+Good point:
+
+Suggestion:
+
+Subtopics/main sections:
+
+Good point:
+
+Suggestion:
+
+Examples/details:
+
+Good point:
+
+Suggestion:
+
+Signposting language:
+
+Good point:
+
+Suggestion:
+
+Shorthand methods:
+
+Good point:
+
+Suggestion:
+
+Three improvements I should make to my notes:
+1.
+2.
+3.
+
+Use simple English. Do not give me a full model answer. Focus on helping me improve my own notes.
+
+Full transcript:
+
+Welcome to The Modern Workplace. I’m your host, Michelle, a researcher who studies strengths and performance at work. In today’s podcast, we’ll discuss a very important topic: what makes an ideal job? For a long time, an ideal job was just about getting money for work we do well. But is that all? Well, this episode will demonstrate some research findings showing several new factors that make a good job – first, feeling respected at work, next, being connected in teams, third, space for growth, and finally, the right level of stress.
+
+Let’s start by discussing our first main point – being valued in workplaces. Based on our survey results, for many of us, our job is a place where we can show our special skills and be seen for who we really are. In other words, a great job is one where we feel valued for being our best selves. Imagine a graphic designer in an ideal job. Her manager doesn’t just say simple words like ‘good job’. Instead, the comments are more specific, like ‘The way you used that colour really expressed the client’s message clear.’ This is when she is seen for her best self.
+
+Then, there’s the second factor, working on a team. Here is a significant research finding: being on a team with colleagues we trust is vital for feeling safe at work. An example would be a nurse at a busy hospital. If he trusts his colleagues, he knows that when things get difficult, they will help him find solutions together, rather than leaving him to face the extra work alone. He feels safe.
+
+For those who are self-employed, an alternative approach is to build a feeling of being on a team with the clients and partners. For example, a freelance writer might form a close partnership with her editor. By working together on a series of projects, they share ideas and rely on each other’s skills. This also creates the feeling of a dedicated team.
+
+That said, being on a team doesn’t solve everything. Our research showed something interesting. People who are on many teams are actually less happy and less strong. For instance, an engineer working on a team for product development, a team for quality control, and a team for office safety at the same time might feel unhappy. He has three different bosses giving him tasks. It’s hard for him to make a balance.
+
+The next factor I’ll discuss is chances to grow. A good job should let us learn new skills and move up in our career. When we have the space to grow, we feel more motivated. Here’s an example of a programmer in a tech company. The company provides him with coding lessons. This helps him develop his working skills, which makes him feel less anxious and more satisfied at work. Chances to grow also means promotion. An ideal job should have a clear way showing where the efforts lead the employees to. For example, when a marketing assistant sees clearly that her hard work could build her way to the senior position, she would feel happy and very willing to move up.
+
+Now let’s turn to the last factor – stress. I know it might sound a bit strange. Can an ideal job also be stressful? The answer is yes, but to be objective, we need to understand there are different types of stress – “good stress” and “bad stress”.
+
+Good stress is a kind of stress that is not too strong and is helpful. For example, a chef might feel ‘good stress’ when creating a new menu. She would be excited about new recipes and even lose track of time because she’s so focused and enjoys the challenge. On the other hand, there is bad stress. An example of ‘bad stress’ is a call centre worker who deals with customer complaints. At the end of the day, he feels completely empty and has no energy left for his family or hobbies. This is the kind of stress that we call distress. An ideal job should be linked more to “good stress”.
+
+So, to review, an ideal job is more than just getting paid. It’s also about feeling recognized, working with good team members, seeing growth opportunities and having the right kind of stress. A good job allows us to find a role where we feel safe, motivated and happy, which is not just restricted to doing work.
+
+Thank you for listening to today’s The Modern Workplace on “What Makes an Ideal Job”. Join us next time for more about the world of work.</div>
+    </section>
+
+    <footer>
+      AI Integration Activity | Listening Notes Review
+    </footer>
+  </main>
+
+  <script>
+    const copyButton = document.getElementById('copyButton');
+    const copyStatus = document.getElementById('copyStatus');
+    const promptBox = document.getElementById('promptBox');
+
+    async function copyPrompt() {
+      const text = promptBox.innerText.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyStatus.textContent = 'Prompt copied. Paste it into your AI tool.';
+        setTimeout(() => { copyStatus.textContent = ''; }, 3500);
+      } catch (err) {
+        const range = document.createRange();
+        range.selectNodeContents(promptBox);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copyStatus.textContent = 'Copy failed. The prompt has been selected; copy it manually.';
+      }
+    }
+
+    copyButton.addEventListener('click', copyPrompt);
+  </script>
+</body>
+</html>
