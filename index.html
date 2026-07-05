@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 4 Task 4B — AI Note Quality Reviewer</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #5f6b7a;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --border: #d9e2f2;
+      --soft: #eaf1ff;
+      --warning: #fff8e6;
+      --warning-border: #f1d28a;
+      --success: #0f766e;
+      --danger: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #eef5ff 0%, var(--bg) 45%, #ffffff 100%);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .page { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.08);
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 1.35rem; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 1.02rem; }
+    .copy-bar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(245, 247, 251, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0; margin: 0 0 18px;
+    }
+    .copy-inner {
+      max-width: 980px; margin: 0 auto; padding: 0 16px;
+      display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    }
+    button {
+      border: 0; border-radius: 999px; padding: 12px 18px;
+      background: var(--accent); color: white; font-weight: 700; font-size: 1rem;
+      cursor: pointer; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+    button:hover { background: var(--accent-dark); }
+    .copy-status { color: var(--success); font-weight: 700; min-height: 1.2em; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 22px; margin: 18px 0; box-shadow: 0 6px 22px rgba(16, 24, 40, 0.05);
+    }
+    .instruction-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+    .step { background: var(--soft); border: 1px solid #cfe2ff; border-radius: 16px; padding: 14px; }
+    .step strong { display: block; margin-bottom: 4px; color: #0f3f89; }
+    .notice {
+      background: var(--warning); border: 1px solid var(--warning-border); border-radius: 16px;
+      padding: 14px 16px; color: #5f4600; margin-top: 12px;
+    }
+    .selfcheck-grid { display: grid; grid-template-columns: minmax(220px, 1fr) 170px; gap: 10px 12px; align-items: center; margin-top: 14px; }
+    label { font-weight: 650; }
+    select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font: inherit; background: #fff; color: var(--ink);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .full-row { grid-column: 1 / -1; }
+    .small-note { color: var(--muted); font-size: 0.95rem; margin: 6px 0 0; }
+    .error { color: var(--danger); font-weight: 700; display: none; margin-top: 10px; }
+    .prompt-box {
+      white-space: pre-wrap; overflow-wrap: anywhere;
+      background: #fbfdff; border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 0.97rem; line-height: 1.6;
+      max-height: 620px; overflow-y: auto;
+    }
+    details { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; background: #fbfdff; margin-top: 12px; }
+    summary { cursor: pointer; font-weight: 700; }
+    ol, ul { padding-left: 1.35rem; }
+    @media (max-width: 620px) {
+      .selfcheck-grid { grid-template-columns: 1fr; }
+      .copy-inner { align-items: stretch; }
+      button { width: 100%; }
+      .card { padding: 18px; border-radius: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="copy-bar">
+    <div class="copy-inner">
+      <div><strong>Unit 4 Task 4B</strong> — AI Note Quality Reviewer</div>
+      <button id="copyButton" type="button">Copy full prompt</button>
+      <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <main class="page">
+    <header>
+      <h1>AI Note Quality Reviewer</h1>
+      <p class="subtitle">Unit 4 Task 4B — a podcast called “What Makes an Ideal Job?”</p>
+      <div class="notice">
+        Use this page <strong>only after</strong> you have completed the listening task and taken your own notes. Upload only your task notes. Do not upload personal or sensitive information.
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>How to use this page</h2>
+      <div class="instruction-grid">
+        <div class="step"><strong>1. Finish the listening</strong>Take your own notes before opening this page.</div>
+        <div class="step"><strong>2. Check your notes yourself</strong>Complete the self-check below before using AI.</div>
+        <div class="step"><strong>3. Upload your note image</strong>In XIPU AI or another approved tool, upload a clear photo/screenshot of your notes.</div>
+        <div class="step"><strong>4. Copy the prompt</strong>Click <em>Copy full prompt</em>, paste it into the AI chat, then compare AI feedback with your own judgement.</div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="self-check-heading">
+      <h2 id="self-check-heading">Before using AI: check your own notes</h2>
+      <p class="small-note">Make your own judgement first. Your answers below will be inserted into the AI prompt.</p>
+      <div class="selfcheck-grid" id="selfCheckGrid"></div>
+      <div class="full-row" style="margin-top:12px;">
+        <label for="weaknessBox">One weakness I notice in my notes is:</label>
+        <textarea id="weaknessBox" placeholder="Example: I wrote the examples but missed the main sections / I wrote too many full sentences / I missed some signposting language."></textarea>
+      </div>
+      <p id="formError" class="error">Please complete the self-check and write one weakness before copying the prompt.</p>
+    </section>
+
+    <section class="card" aria-labelledby="prompt-heading">
+      <h2 id="prompt-heading">Prompt preview</h2>
+      <p class="small-note">This preview updates automatically as you complete the self-check. Paste it into the AI chat after uploading your note image.</p>
+      <div id="promptBox" class="prompt-box"></div>
+      <details>
+        <summary>After AI feedback: short reflection</summary>
+        <ol>
+          <li>One weakness I noticed before AI was: ______</li>
+          <li>AI agreed / partly agreed / disagreed with my self-check because: ______</li>
+          <li>One AI suggestion I accepted was: ______</li>
+          <li>One AI suggestion I did not use or disagreed with was: ______</li>
+          <li>I revised my notes by: ______</li>
+          <li>Next time, I will improve my note-taking by: ______</li>
+        </ol>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const transcript = "Welcome to The Modern Workplace. I’m your host, Michelle, a researcher who studies strengths and performance at work. In today’s podcast, we’ll discuss a very important topic: what makes an ideal job? For a long time, an ideal job was just about getting money for work we do well. But is that all? Well, this episode will demonstrate some research findings showing several new factors that make a good job – first, feeling respected at work, next, being connected in teams, third, space for growth, and finally, the right level of stress.\n\nLet’s start by discussing our first main point – being valued in workplaces. Based on our survey results, for many of us, our job is a place where we can show our special skills and be seen for who we really are. In other words, a great job is one where we feel valued for being our best selves. Imagine a graphic designer in an ideal job. Her manager doesn’t just say simple words like ‘good job’. Instead, the comments are more specific, like ‘The way you used that colour really expressed the client’s message clear.’ This is when she is seen for her best self.\n\nThen, there’s the second factor, working on a team. Here is a significant research finding: being on a team with colleagues we trust is vital for feeling safe at work. An example would be a nurse at a busy hospital. If he trusts his colleagues, he knows that when things get difficult, they will help him find solutions together, rather than leaving him to face the extra work alone. He feels safe.\n\nFor those who are self-employed, an alternative approach is to build a feeling of being on a team with the clients and partners. For example, a freelance writer might form a close partnership with her editor. By working together on a series of projects, they share ideas and rely on each other’s skills. This also creates the feeling of a dedicated team.\n\nThat said, being on a team doesn’t solve everything. Our research showed something interesting. People who are on many teams are actually less happy and less strong. For instance, an engineer working on a team for product development, a team for quality control, and a team for office safety at the same time might feel unhappy. He has three different bosses giving him tasks. It’s hard for him to make a balance.\n\nThe next factor I’ll discuss is chances to grow. A good job should let us learn new skills and move up in our career. When we have the space to grow, we feel more motivated. Here’s an example of a programmer in a tech company. The company provides him with coding lessons. This helps him develop his working skills, which makes him feel less anxious and more satisfied at work. Chances to grow also means promotion. An ideal job should have a clear way showing where the efforts lead the employees to. For example, when a marketing assistant sees clearly that her hard work could build her way to the senior position, she would feel happy and very willing to move up.\n\nNow let’s turn to the last factor – stress. I know it might sound a bit strange. Can an ideal job also be stressful? The answer is yes, but to be objective, we need to understand there are different types of stress – “good stress” and “bad stress”.\n\nGood stress is a kind of stress that is not too strong and is helpful. For example, a chef might feel ‘good stress’ when creating a new menu. She would be excited about new recipes and even lose track of time because she’s so focused and enjoys the challenge. On the other hand, there is bad stress. An example of ‘bad stress’ is a call centre worker who deals with customer complaints. At the end of the day, he feels completely empty and has no energy left for his family or hobbies. This is the kind of stress that we call distress. An ideal job should be linked more to “good stress”.\n\nSo, to review, an ideal job is more than just getting paid. It’s also about feeling recognized, working with good team members, seeing growth opportunities and having the right kind of stress. A good job allows us to find a role where we feel safe, motivated and happy, which is not just restricted to doing work.\n\nThank you for listening to today’s The Modern Workplace on “What Makes an Ideal Job”. Join us next time for more about the world of work.";
+    const selfCheckItems = [{"label": "Did I write the main topic?", "short": "Main topic"}, {"label": "Did I include the key subtopics/main sections?", "short": "Key subtopics/main sections"}, {"label": "Did I include important examples and details?", "short": "Important examples/details"}, {"label": "Did I note useful signposting language?", "short": "Signposting language"}, {"label": "Did I use shorthand, symbols, arrows, or short phrases efficiently?", "short": "Shorthand methods"}];
+    const specificChecks = ["Did I include the main topic?", "Did I include the key subtopics/main sections?", "Did I include important examples and details?", "Did I notice useful signposting language?", "Did I use effective shorthand methods, such as abbreviations, symbols, arrows, and short noun/verb phrases?", "Are my notes too short, too long, unclear, or missing important information?"];
+    const feedbackSections = ["Content coverage: main topic and key sections\n- Good point:\n- Suggestion:", "Examples/details\n- Good point:\n- Suggestion:", "Signposting language\n- Good point:\n- Suggestion:", "Shorthand methods\n- Good point:\n- Suggestion:"];
+    const topic = "a podcast called “What Makes an Ideal Job?”";
+
+    const selfCheckGrid = document.getElementById('selfCheckGrid');
+    const promptBox = document.getElementById('promptBox');
+    const weaknessBox = document.getElementById('weaknessBox');
+    const copyButton = document.getElementById('copyButton');
+    const copyStatus = document.getElementById('copyStatus');
+    const formError = document.getElementById('formError');
+
+    function buildSelfCheck() {
+      selfCheckItems.forEach((item, index) => {
+        const label = document.createElement('label');
+        label.setAttribute('for', 'check' + index);
+        label.textContent = item.label;
+        const select = document.createElement('select');
+        select.id = 'check' + index;
+        select.dataset.label = item.short;
+        select.innerHTML = '<option value="">Choose one</option><option>Yes</option><option>Partly</option><option>No</option>';
+        select.addEventListener('change', updatePrompt);
+        selfCheckGrid.appendChild(label);
+        selfCheckGrid.appendChild(select);
+      });
+    }
+
+    function getSelfCheckLines() {
+      return Array.from(document.querySelectorAll('#selfCheckGrid select')).map(sel => `- ${sel.dataset.label}: ${sel.value || '[choose Yes / Partly / No]'}`);
+    }
+
+    function validate() {
+      const selects = Array.from(document.querySelectorAll('#selfCheckGrid select'));
+      const allSelected = selects.every(sel => sel.value);
+      const hasWeakness = weaknessBox.value.trim().length > 0;
+      formError.style.display = (allSelected && hasWeakness) ? 'none' : 'block';
+      return allSelected && hasWeakness;
+    }
+
+    function updatePrompt() {
+      const weakness = weaknessBox.value.trim() || '[write one weakness you noticed before AI]';
+      const checkList = specificChecks.map((x, i) => `${i + 1}. ${x}`).join('\n');
+      const sections = feedbackSections.map((x, i) => `${i + 1}. ${x}`).join('\n');
+      const prompt = `Please review my listening notes in the uploaded image.\n\nI am a Year 1 EAP student. I listened to ${topic} and took notes by hand. I have already completed a short self-check before using AI. Please compare my self-check with my actual notes and the full transcript below.\n\nImportant: Your job is NOT to rewrite my notes or give me a full model answer. Your job is to help me evaluate my own note-taking judgement and improve my original notes.\n\nMy self-check before AI:\n${getSelfCheckLines().join('\n')}\n- One weakness I noticed: ${weakness}\n\nPlease check my notes for:\n${checkList}\n\nWhen commenting on shorthand methods, please check whether my notes:\n- use abbreviations where useful, such as “info”, “gov”, “dept”, “ppl”, “b/c”, “e.g.”;\n- use symbols where useful, such as “&”, “+”, “→”, “↑”, “↓”, “=”, “≠”;\n- avoid writing full sentences when key words or short phrases are enough;\n- keep the meaning clear even when using shortened forms.\n\nGive me feedback in this format:\n\n1. Is my self-check reasonable?\n- Where my judgement seems accurate:\n- Where I may have missed something:\n\n${sections}\n\nFinal priorities for revising my notes:\n1.\n2.\n3.\n\nCritical use of AI:\n- One AI suggestion I should check carefully myself is:\n\nUse simple English. Be specific, but do not make my notes for me. If my handwriting is unclear, tell me which part is unclear and ask me to type 3–5 key words from that part. Do not invent information that is not in the transcript.\n\nFull transcript:\n\n${transcript}`;
+      promptBox.textContent = prompt;
+    }
+
+    weaknessBox.addEventListener('input', updatePrompt);
+
+    async function copyPrompt() {
+      copyStatus.textContent = '';
+      if (!validate()) {
+        weaknessBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const text = promptBox.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyStatus.textContent = 'Copied.';
+      } catch (err) {
+        const range = document.createRange();
+        range.selectNodeContents(promptBox);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copyStatus.textContent = 'Copy failed. The prompt has been selected; copy it manually.';
+      }
+    }
+
+    copyButton.addEventListener('click', copyPrompt);
+    buildSelfCheck();
+    updatePrompt();
+  </script>
+</body>
+</html>
